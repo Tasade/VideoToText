@@ -1,0 +1,50 @@
+name: build
+# Actions sekmesinden "Run workflow" ile elle, ya da v1.0 gibi bir etiket gonderince calisir.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      # Modeli build sirasinda indirip pakete gomer -> kurulan program ilk acilistan cevrim disi calisir
+      - run: |
+          pip install -r requirements.txt
+          python download_models.py small
+        shell: cmd
+      - run: build_windows.bat
+        shell: cmd
+      - run: choco install innosetup -y --no-progress
+        shell: cmd
+      - run: '"%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" installer\VideoToMP3.iss'
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with: { name: VideoToMP3-Windows-Setup, path: dist/installer/VideoToMP3-Setup.exe }
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ctranslate2/onnxruntime tekil (universal2) macOS paketi sunmadigi icin iki ayri DMG uretilir
+          - { runner: macos-latest,    arch: apple-silicon }   # M1/M2/M3/M4
+          - { runner: macos-15-intel,  arch: intel }           # Intel Mac
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -r requirements.txt
+          python download_models.py small
+      - run: ./build_macos.sh
+      - run: mv dist/VideoToMP3.dmg dist/VideoToMP3-${{ matrix.arch }}.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VideoToMP3-macOS-${{ matrix.arch }}
+          path: dist/VideoToMP3-${{ matrix.arch }}.dmg
