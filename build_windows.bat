@@ -1,7 +1,7 @@
 @echo off
 REM Windows uygulaması üretir -> dist\VideoToMP3\VideoToMP3.exe  (Windows üzerinde çalıştırılmalı)
 REM Model(ler) once indirilmeli:  python download_models.py small   (models\ klasoru olusur)
-py -3 -m venv .venv || exit /b 1
+py -3.12 -m venv .venv || exit /b 1
 call .venv\Scripts\activate || exit /b 1
 python -m pip install --upgrade pip
 pip install -r requirements.txt pyinstaller || exit /b 1
