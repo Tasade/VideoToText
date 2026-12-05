@@ -7,6 +7,9 @@ Uygulama da açılışta model yoksa download() fonksiyonunu kendisi çağırır
 Boyut/kalite: tiny (~75 MB) < base (~145 MB) < small (~480 MB) < medium (~1.5 GB).
 Türkçe için en az 'small' önerilir; 'base' ve altı Türkçede belirgin hata yapar.
 """
+
+import sys
+sys.stdout.reconfigure(encoding="utf-8")
 from __future__ import annotations
 
 import sys
